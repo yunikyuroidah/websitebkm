@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Actions\Paket;
+
+use App\Models\Paket;
+use App\Services\ImageService;
+use Illuminate\Http\Request;
+
+class UpdatePaket
+{
+    public function handle(Request $request, Paket $paket): Paket
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'harga' => 'required|numeric|min:0',
+            'kategori' => 'required|in:kontraktor_cut_fill,bangunan,rental_alat',
+            'gambar' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        ]);
+
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = ImageService::toDataUri($request->file('gambar'));
+        } else {
+            unset($validated['gambar']);
+        }
+
+        $paket->update($validated);
+
+        return $paket;
+    }
+}
